@@ -5,149 +5,337 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #0f172a;
-  color: #e2e8f0;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  background: #f0f0f0;
+  color: #1a1a1a;
   min-height: 100vh;
 }
 
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
+/* ── Loader overlay ── */
+.loader-overlay {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
 }
 
-header {
+.loader-card {
+  background: #fff;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  padding: 2.5rem 2.5rem 2rem;
+  width: 100%;
+  max-width: 540px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
   text-align: center;
-  margin-bottom: 2.5rem;
 }
 
-header h1 {
-  font-size: 2rem;
+.loader-brain {
+  margin-bottom: 1rem;
+}
+
+.brain-pulse {
+  font-size: 3rem;
+  display: inline-block;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.18); opacity: 0.75; }
+}
+
+.loader-title {
+  font-size: 1.1rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #6366f1, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #1a1a1a;
+  margin-bottom: 0.25rem;
 }
 
-header p {
-  color: #94a3b8;
-  margin-top: 0.5rem;
+.loader-model {
+  font-size: 0.8rem;
+  color: #888;
+  margin-bottom: 1.5rem;
 }
 
+.loader-model strong { color: #2b579a; }
+
+.loader-steps {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.loader-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 3px;
+  font-size: 0.875rem;
+  color: #aaa;
+  transition: all 0.3s;
+}
+
+.loader-step.done {
+  color: #2e7d32;
+  background: #f0faf0;
+}
+
+.loader-step.active {
+  color: #1a1a1a;
+  background: #eef2fb;
+  font-weight: 600;
+  border-left: 3px solid #2b579a;
+}
+
+.step-icon { font-size: 1rem; }
+.step-label { flex: 1; }
+.step-check { color: #2e7d32; font-weight: 700; }
+.step-dots  { color: #2b579a; font-weight: 700; letter-spacing: 0.1em; min-width: 20px; }
+
+.loader-bar-track {
+  height: 6px;
+  background: #e8e8e8;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.loader-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2b579a, #4a90d9);
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+.loader-hint {
+  font-size: 0.75rem;
+  color: #aaa;
+}
+
+/* ── Top ribbon (Word-style) ── */
+.app-ribbon {
+  background: #2b579a;
+  padding: 0.6rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.app-ribbon h1 {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ribbon-dot {
+  width: 28px;
+  height: 28px;
+  background: #fff;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #2b579a;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+/* ── Tab bar under ribbon ── */
+.ribbon-tabs {
+  background: #1e4480;
+  display: flex;
+  padding: 0 2rem;
+  gap: 0;
+}
+
+.ribbon-tab {
+  padding: 0.45rem 1.1rem;
+  color: #c8d8f0;
+  font-size: 0.8rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+
+.ribbon-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.ribbon-tab.active { color: #fff; border-bottom-color: #fff; background: rgba(255,255,255,0.15); }
+
+/* ── Page area ── */
+.page-area {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.subtitle {
+  text-align: center;
+  color: #555;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Upload card ── */
 .upload-panel {
-  background: #1e293b;
-  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #d0d0d0;
+  border-radius: 2px;
   padding: 2rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.upload-top-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.model-field {
+  min-width: 180px;
+}
+
+.model-field select {
+  padding: 0.45rem 0.6rem;
+  background: #fafafa;
+  border: 1px solid #c0c0c0;
+  border-radius: 2px;
+  color: #222;
+  font-size: 0.875rem;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+.model-field select:focus {
+  outline: none;
+  border-color: #2b579a;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .field label {
-  font-size: 0.875rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: #94a3b8;
+  color: #444;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .field input[type="file"] {
-  padding: 0.5rem;
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  color: #e2e8f0;
+  padding: 0.45rem 0.6rem;
+  background: #fafafa;
+  border: 1px solid #c0c0c0;
+  border-radius: 2px;
+  color: #333;
   cursor: pointer;
+  font-size: 0.875rem;
 }
 
 .filename {
-  font-size: 0.8rem;
-  color: #6366f1;
+  font-size: 0.78rem;
+  color: #2b579a;
 }
 
 .field textarea {
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 0.75rem;
-  color: #e2e8f0;
-  font-size: 0.9rem;
+  background: #fafafa;
+  border: 1px solid #c0c0c0;
+  border-radius: 2px;
+  padding: 0.65rem 0.75rem;
+  color: #222;
+  font-size: 0.875rem;
   resize: vertical;
   font-family: inherit;
+  line-height: 1.5;
 }
 
 .field textarea:focus {
   outline: none;
-  border-color: #6366f1;
+  border-color: #2b579a;
+  background: #fff;
 }
 
 button[type="submit"] {
-  padding: 0.75rem 2rem;
-  background: linear-gradient(135deg, #6366f1, #7c3aed);
-  color: white;
-  font-size: 1rem;
+  align-self: flex-start;
+  padding: 0.55rem 1.75rem;
+  background: #2b579a;
+  color: #fff;
+  font-size: 0.9rem;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: 2px;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: background 0.15s;
 }
 
-button[type="submit"]:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+button[type="submit"]:hover { background: #1e4480; }
+button[type="submit"]:disabled { background: #9ab0d0; cursor: not-allowed; }
 
+/* ── Error ── */
 .error-banner {
-  background: #450a0a;
-  color: #fca5a5;
-  border: 1px solid #7f1d1d;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-top: 1.5rem;
+  background: #fdf0f0;
+  color: #c0392b;
+  border: 1px solid #e8b4b0;
+  border-radius: 2px;
+  padding: 0.75rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
 }
 
-.results-section {
-  margin-top: 2rem;
-}
+/* ── Results section ── */
+.results-section { margin-top: 1.5rem; }
 
 .tabs {
   display: flex;
-  gap: 0.5rem;
-  border-bottom: 1px solid #334155;
-  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #2b579a;
+  margin-bottom: 1.25rem;
+  gap: 0;
 }
 
 .tab {
-  padding: 0.6rem 1.2rem;
-  background: transparent;
-  color: #94a3b8;
-  border: none;
-  border-bottom: 2px solid transparent;
+  padding: 0.55rem 1.25rem;
+  background: #e8e8e8;
+  color: #444;
+  border: 1px solid #ccc;
+  border-bottom: none;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  transition: all 0.15s;
+  transition: all 0.1s;
+  margin-right: 2px;
+  border-radius: 3px 3px 0 0;
 }
 
-.tab:hover { color: #e2e8f0; }
-
+.tab:hover { background: #d8d8d8; }
 .tab.active {
-  color: #6366f1;
-  border-bottom-color: #6366f1;
+  background: #fff;
+  color: #2b579a;
+  font-weight: 600;
+  border-color: #aaa;
+  border-bottom-color: #fff;
+  margin-bottom: -2px;
 }
 
+/* ── ScoreCard ── */
 .scorecard {
-  background: #1e293b;
-  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #d0d0d0;
+  border-radius: 2px;
   padding: 2rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 
 .total-score {
@@ -158,20 +346,19 @@ button[type="submit"]:disabled {
 
 .total-score span {
   font-size: 2rem;
-  color: #64748b;
+  color: #999;
 }
 
 .explanation {
-  color: #94a3b8;
-  margin: 0.75rem 0 1.5rem;
+  color: #555;
+  margin: 0.75rem 0 1.75rem;
   line-height: 1.6;
+  font-size: 0.9rem;
+  border-left: 3px solid #2b579a;
+  padding-left: 0.75rem;
 }
 
-.breakdown {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
+.breakdown { display: flex; flex-direction: column; gap: 0.85rem; }
 
 .breakdown-row {
   display: flex;
@@ -180,121 +367,235 @@ button[type="submit"]:disabled {
 }
 
 .breakdown-row .label {
-  width: 140px;
+  width: 150px;
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: #555;
   text-transform: capitalize;
   flex-shrink: 0;
 }
 
 .bar-bg {
   flex: 1;
-  height: 8px;
-  background: #0f172a;
-  border-radius: 4px;
+  height: 10px;
+  background: #eee;
+  border-radius: 2px;
   overflow: hidden;
+  border: 1px solid #ddd;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: 4px;
-  transition: width 0.6s ease;
+  border-radius: 2px;
+  transition: width 0.7s ease;
 }
 
 .breakdown-row .val {
-  width: 30px;
+  width: 35px;
   text-align: right;
   font-size: 0.85rem;
-  color: #e2e8f0;
+  font-weight: 600;
+  color: #333;
 }
 
+/* ── Resume side-by-side (Word doc style) ── */
 .resume-output {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
-.pane {
-  background: #1e293b;
-  border-radius: 12px;
-  padding: 1.5rem;
-  overflow: auto;
-  max-height: 600px;
+.doc-column {
+  display: flex;
+  flex-direction: column;
 }
 
-.pane h3, .pane-header h3, .cover-header h3 {
-  font-size: 0.9rem;
-  color: #94a3b8;
-  margin-bottom: 1rem;
+.doc-column-header {
+  background: #2b579a;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.pane-header, .cover-header {
+  letter-spacing: 0.08em;
+  padding: 0.5rem 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
 }
 
-.pane-header button, .cover-header button {
-  padding: 0.3rem 0.8rem;
-  background: #334155;
-  color: #e2e8f0;
-  border: none;
-  border-radius: 6px;
+.doc-column-header.rewritten { background: #1e7e34; }
+
+.doc-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.doc-column-header button {
+  padding: 0.2rem 0.65rem;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
-pre {
-  white-space: pre-wrap;
-  font-family: inherit;
-  font-size: 0.875rem;
-  line-height: 1.7;
-  color: #cbd5e1;
+.doc-column-header button:hover { background: rgba(255,255,255,0.35); }
+
+.doc-scroll {
+  background: #f5f5f5;
+  border: 1px solid #c8c8c8;
+  border-top: none;
+  overflow-y: auto;
+  max-height: 620px;
+  padding: 1rem;
 }
 
-.cover-letter {
-  background: #1e293b;
-  border-radius: 12px;
-  padding: 1.5rem;
-}
-
-.skill-gaps h3 {
-  margin-bottom: 1rem;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+/* The "paper" inside the scroll area */
+.doc-page {
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 2.5rem 2.5rem 3rem;
+  min-height: 500px;
+  font-family: "Calibri", "Segoe UI", sans-serif;
   font-size: 0.9rem;
+  line-height: 1.6;
+  color: #1a1a1a;
+}
+
+.doc-section {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #2b579a;
+  border-bottom: 1px solid #2b579a;
+  padding-bottom: 0.2rem;
+  margin: 1.25rem 0 0.6rem;
+}
+
+.doc-para {
+  margin-bottom: 0.4rem;
+}
+
+.doc-bullet {
+  margin-left: 1.25rem;
+  margin-bottom: 0.25rem;
+  list-style: disc;
+}
+
+.doc-empty {
+  color: #aaa;
+  font-style: italic;
+  text-align: center;
+  padding: 3rem;
+}
+
+/* ── Cover Letter (also doc-style) ── */
+.cover-letter {
+  background: #f5f5f5;
+  border: 1px solid #c8c8c8;
+}
+
+.cover-header {
+  background: #2b579a;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cover-header h3 {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+
+.cover-header button {
+  padding: 0.2rem 0.65rem;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.cover-body {
+  padding: 1rem;
+}
+
+.cover-doc {
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 3rem;
+  font-family: "Calibri", "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: #1a1a1a;
+  white-space: pre-wrap;
+}
+
+/* ── Skill Gaps ── */
+.skill-gaps-header {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #444;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #2b579a;
 }
 
 .gaps-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
 }
 
 .gap-card {
-  background: #1e293b;
-  border-radius: 10px;
-  padding: 1.25rem;
-  border-left: 3px solid #6366f1;
+  background: #fff;
+  border: 1px solid #d0d0d0;
+  border-left: 4px solid #2b579a;
+  border-radius: 2px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  overflow: hidden;
+  word-break: break-word;
 }
 
 .gap-skill {
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  color: #1a1a1a;
   margin-bottom: 0.4rem;
 }
 
 .gap-resource {
-  color: #a78bfa;
-  font-size: 0.875rem;
-  margin-bottom: 0.3rem;
+  font-size: 0.83rem;
+  color: #333;
+  margin-bottom: 0.4rem;
+  line-height: 1.5;
 }
 
+.gap-link {
+  color: #2b579a;
+  text-decoration: underline;
+  word-break: break-all;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.gap-link:hover { color: #1e3f7a; }
+
 .gap-time {
-  color: #64748b;
-  font-size: 0.8rem;
+  color: #888;
+  font-size: 0.78rem;
+  margin-top: 0.25rem;
 }

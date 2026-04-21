@@ -1,8 +1,6 @@
 import json
-from langchain_ollama import OllamaLLM
-from langchain_core.output_parsers import StrOutputParser
-from langchain.output_parsers import OutputFixingParser
-from langchain_core.output_parsers.json import JsonOutputParser
+import ollama
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from .prompts import (
     JD_ANALYSIS_PROMPT,
@@ -12,55 +10,61 @@ from .prompts import (
     GAP_ANALYSIS_PROMPT,
 )
 
-_llm = OllamaLLM(model="llama3.1", temperature=0.2)
-_str_parser = StrOutputParser()
+DEFAULT_MODEL = "qwen2.5:3b"
 
 
-def _json_chain(prompt):
-    """Returns a chain that tries to parse JSON, with LLM-based fixing on failure."""
-    base_chain = prompt | _llm | _str_parser
-
-    def run_with_fix(inputs: dict) -> dict:
-        raw = base_chain.invoke(inputs)
-        # Strip markdown code fences if present
-        clean = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-        try:
-            return json.loads(clean)
-        except json.JSONDecodeError:
-            # Ask the LLM to fix its own output
-            fix_prompt = f"Fix this invalid JSON and return only valid JSON:\n{clean}"
-            fixed = _llm.invoke(fix_prompt)
-            fixed_clean = fixed.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-            return json.loads(fixed_clean)
-
-    return run_with_fix
+def _invoke(prompt_text: str, model: str = DEFAULT_MODEL) -> str:
+    response = ollama.chat(
+        model=model,
+        messages=[{"role": "user", "content": prompt_text}],
+        options={"temperature": 0.2},
+    )
+    return response["message"]["content"]
 
 
-def run_pipeline(resume_text: str, job_description: str) -> dict:
-    jd_chain = _json_chain(JD_ANALYSIS_PROMPT)
-    scorer_chain = _json_chain(SCORER_PROMPT)
-    gap_chain = _json_chain(GAP_ANALYSIS_PROMPT)
+def _parse_json(raw: str, model: str = DEFAULT_MODEL) -> dict:
+    clean = raw.strip()
+    if clean.startswith("```"):
+        clean = clean.split("```", 2)[1]
+        if clean.startswith("json"):
+            clean = clean[4:]
+        clean = clean.rsplit("```", 1)[0].strip()
+    try:
+        return json.loads(clean)
+    except json.JSONDecodeError:
+        fixed = _invoke(f"Fix this invalid JSON and return ONLY valid JSON, no explanation:\n{clean}", model)
+        fixed = fixed.strip()
+        if fixed.startswith("```"):
+            fixed = fixed.split("```", 2)[1]
+            if fixed.startswith("json"):
+                fixed = fixed[4:]
+            fixed = fixed.rsplit("```", 1)[0].strip()
+        return json.loads(fixed)
 
-    rewriter_chain = REWRITER_PROMPT | _llm | _str_parser
-    cover_letter_chain = COVER_LETTER_PROMPT | _llm | _str_parser
 
-    jd_analysis = jd_chain({"job_description": job_description})
+def run_pipeline(resume_text: str, job_description: str, model: str = DEFAULT_MODEL) -> dict:
+    jd_analysis = _parse_json(
+        _invoke(JD_ANALYSIS_PROMPT.format(job_description=job_description), model), model
+    )
+    jd_str = json.dumps(jd_analysis)
 
-    jd_analysis_str = json.dumps(jd_analysis)
+    tasks = {
+        "score":   lambda: _parse_json(_invoke(SCORER_PROMPT.format(resume_text=resume_text, jd_analysis=jd_str), model), model),
+        "rewrite": lambda: _invoke(REWRITER_PROMPT.format(resume_text=resume_text, jd_analysis=jd_str), model),
+        "cover":   lambda: _invoke(COVER_LETTER_PROMPT.format(resume_text=resume_text, job_description=job_description, jd_analysis=jd_str), model),
+        "gaps":    lambda: _parse_json(_invoke(GAP_ANALYSIS_PROMPT.format(resume_text=resume_text, jd_analysis=jd_str), model), model),
+    }
 
-    score = scorer_chain({"resume_text": resume_text, "jd_analysis": jd_analysis_str})
-    rewritten_resume = rewriter_chain.invoke({"resume_text": resume_text, "jd_analysis": jd_analysis_str})
-    cover_letter = cover_letter_chain.invoke({
-        "resume_text": resume_text,
-        "job_description": job_description,
-        "jd_analysis": jd_analysis_str,
-    })
-    gaps_result = gap_chain({"resume_text": resume_text, "jd_analysis": jd_analysis_str})
+    results = {}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = {pool.submit(fn): key for key, fn in tasks.items()}
+        for future in as_completed(futures):
+            results[futures[future]] = future.result()
 
     return {
         "jd_analysis": jd_analysis,
-        "score": score,
-        "rewritten_resume": rewritten_resume,
-        "cover_letter": cover_letter,
-        "skill_gaps": gaps_result.get("skill_gaps", []),
+        "score": results["score"],
+        "rewritten_resume": results["rewrite"],
+        "cover_letter": results["cover"],
+        "skill_gaps": results["gaps"].get("skill_gaps", []),
     }

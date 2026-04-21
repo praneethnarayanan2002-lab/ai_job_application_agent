@@ -4,23 +4,26 @@ import ScoreCard from "./components/ScoreCard";
 import ResumeOutput from "./components/ResumeOutput";
 import CoverLetter from "./components/CoverLetter";
 import SkillGaps from "./components/SkillGaps";
+import AnalyzingLoader from "./components/AnalyzingLoader";
 import "./App.css";
 
 export default function App() {
   const [loading, setLoading] = useState(false);
+  const [activeModel, setActiveModel] = useState("qwen2.5:3b");
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
-  const [resumeText, setResumeText] = useState("");
   const [activeTab, setActiveTab] = useState("score");
 
-  async function handleSubmit(resumeFile, jobDescription) {
+  async function handleSubmit(resumeFile, jobDescription, model) {
     setLoading(true);
+    setActiveModel(model);
     setError(null);
     setResult(null);
 
     const formData = new FormData();
     formData.append("resume", resumeFile);
     formData.append("job_description", jobDescription);
+    formData.append("model", model);
 
     try {
       const res = await fetch("http://localhost:8000/analyze", {
@@ -35,10 +38,6 @@ export default function App() {
 
       const data = await res.json();
       setResult(data);
-
-      const reader = new FileReader();
-      reader.onload = () => setResumeText(reader.result);
-      reader.readAsText(resumeFile);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -54,16 +53,21 @@ export default function App() {
   ];
 
   return (
-    <div className="app">
-      <header>
+    <>
+      <div className="app-ribbon">
+        <div className="ribbon-dot">W</div>
         <h1>AI Job Application Agent</h1>
-        <p>Paste a job description + upload your resume to get a tailored application package.</p>
-      </header>
+      </div>
+      <div className="ribbon-tabs">
+        <span className="ribbon-tab active">Home</span>
+      </div>
 
-      <main>
-        <section className="input-section">
-          <UploadPanel onSubmit={handleSubmit} loading={loading} />
-        </section>
+      <div className="page-area">
+        <p className="subtitle">Paste a job description + upload your resume to get a tailored application package.</p>
+
+        <UploadPanel onSubmit={handleSubmit} loading={loading} />
+
+        {loading && <AnalyzingLoader model={activeModel} />}
 
         {error && <div className="error-banner">{error}</div>}
 
@@ -85,7 +89,7 @@ export default function App() {
               {activeTab === "score" && <ScoreCard score={result.score} />}
               {activeTab === "resume" && (
                 <ResumeOutput
-                  original={resumeText}
+                  original={result.resume_text}
                   rewritten={result.rewritten_resume}
                 />
               )}
@@ -94,7 +98,7 @@ export default function App() {
             </div>
           </section>
         )}
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

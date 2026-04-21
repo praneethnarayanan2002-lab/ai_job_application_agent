@@ -69,7 +69,7 @@ Return the cover letter as plain text only.
 
 GAP_ANALYSIS_PROMPT = PromptTemplate.from_template("""
 Identify skills from the job description that are missing or weak in the resume.
-For each gap, suggest a specific learning resource and realistic time to learn.
+For each gap, suggest a well-known course or platform (e.g. "Coursera - Machine Learning by Andrew Ng", "freeCodeCamp - JavaScript", "Udemy - Docker Mastery"). Do NOT invent URLs.
 
 Resume:
 {resume_text}
@@ -82,7 +82,7 @@ Respond ONLY with valid JSON:
   "skill_gaps": [
     {{
       "skill": "skill name",
-      "resource": "specific course/book/resource URL or name",
+      "resource": "Platform - Course/Resource Name",
       "time_to_learn": "e.g. 2 weeks"
     }}
   ]

@@ -15,7 +15,9 @@ export default function CoverLetter({ text }) {
         <h3>Cover Letter</h3>
         <button onClick={copy}>{copied ? "Copied!" : "Copy"}</button>
       </div>
-      <pre>{text}</pre>
+      <div className="cover-body">
+        <div className="cover-doc">{text}</div>
+      </div>
     </div>
   );
 }
